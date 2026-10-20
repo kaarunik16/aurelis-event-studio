@@ -8,6 +8,7 @@ import { EmailLink, WhatsAppLink } from "@/components/InquiryLinks";
 import { InquiryForm } from "@/components/InquiryForm";
 import { BackToTop } from "@/components/BackToTop";
 import { WhatsAppWidget } from "@/components/WhatsAppWidget";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { siteConfig } from "@/lib/site";
 
 const principles = [
@@ -20,7 +21,10 @@ const principles = [
 export default function HomePage() {
   return (
     <main>
+      <LoadingScreen />
       <Header />
+
+      {/* ═══ HERO — CINEMATIC 3D PARALLAX ═══ */}
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-image-container">
           <Image
@@ -51,11 +55,12 @@ export default function HomePage() {
         </a>
       </section>
 
+      {/* ═══ INTRO — SPLIT REVEAL ═══ */}
       <section className="intro-section section-pad shell" id="intro">
-        <div className="section-label"><span className="label-rule" /> A MORE CONSIDERED KIND OF EVENT STUDIO</div>
+        <div className="section-label reveal"><span className="label-rule" /> A MORE CONSIDERED KIND OF EVENT STUDIO</div>
         <div className="intro-layout">
-          <h2>Beautifully imagined.<br /><em>Thoughtfully delivered.</em></h2>
-          <div className="intro-copy">
+          <h2 className="reveal-left stagger-1">Beautifully imagined.<br /><em>Thoughtfully delivered.</em></h2>
+          <div className="intro-copy reveal-right stagger-2">
             <p>Every gathering has a purpose. A feeling to create, a story to tell, a moment worth remembering. Aurelis brings the creative and operational sides of an event into one considered experience.</p>
             <p>We work across celebrations, corporate gatherings and brand experiences—with care for both the big picture and the smallest detail.</p>
             <a className="text-link" href="#approach">Discover our approach <ArrowUpRight size={15} /></a>
@@ -63,9 +68,12 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="section-divider" />
+
+      {/* ═══ EXPERTISE / SERVICES — 3D GRID ═══ */}
       <section className="expertise-section section-pad" id="expertise">
         <div className="shell">
-          <div className="section-heading">
+          <div className="section-heading reveal">
             <div><div className="section-label"><span className="label-rule" /> WHAT WE DO</div><h2>One studio. <em>Many ways</em><br />to bring people together.</h2></div>
             <p>From intimate gatherings to large-scale experiences, our services adapt to the intention, scale and energy of your event.</p>
           </div>
@@ -73,28 +81,34 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="section-divider" />
+
+      {/* ═══ CONCEPT CARDS — 3D TILT ═══ */}
       <section className="concepts-section section-pad" id="concepts">
         <div className="shell">
-          <div className="section-heading concepts-heading">
+          <div className="section-heading concepts-heading reveal">
             <div><div className="section-label"><span className="label-rule" /> THE CREATIVE JOURNAL</div><h2>Ideas with <em>intention.</em></h2></div>
             <p>A glimpse into the worlds we imagine. These concept directions demonstrate creative approach and are not presented as completed client commissions.</p>
           </div>
           <ConceptGrid />
-          <p className="concept-disclaimer"><Sparkles size={14} /> Illustrative concept work — visual direction may evolve with each brief, venue and budget.</p>
+          <p className="concept-disclaimer reveal stagger-3"><Sparkles size={14} /> Illustrative concept work — visual direction may evolve with each brief, venue and budget.</p>
         </div>
       </section>
 
+      <div className="section-divider" />
+
+      {/* ═══ APPROACH — DARK SECTION WITH GLOW ═══ */}
       <section className="approach-section section-pad" id="approach">
         <div className="shell approach-layout">
-          <div className="approach-intro">
+          <div className="approach-intro reveal-left">
             <div className="section-label"><span className="label-rule" /> FROM FIRST THOUGHT TO FINAL DETAIL</div>
             <h2>A clear process.<br /><em>A more considered</em><br />experience.</h2>
             <p>Great events are built on more than a good idea. They need alignment, practical planning and calm coordination behind the scenes.</p>
             <WhatsAppLink />
           </div>
-          <div className="principles-list">
-            {principles.map((principle) => (
-              <article className="principle-row" key={principle.number}>
+          <div className="principles-list reveal-right">
+            {principles.map((principle, index) => (
+              <article className={`principle-row reveal stagger-${index + 1}`} key={principle.number}>
                 <span className="principle-number">{principle.number}</span>
                 <div><h3>{principle.title}</h3><p>{principle.body}</p></div>
                 <Check className="principle-check" size={17} strokeWidth={1.3} />
@@ -104,9 +118,10 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ═══ ABOUT — TEXTURED STRIP ═══ */}
       <section className="about-strip" id="about">
         <div className="about-texture" />
-        <div className="shell about-inner">
+        <div className="shell about-inner reveal-scale">
           <div className="section-label"><span className="label-rule" /> THE AURELIS POINT OF VIEW</div>
           <h2>Luxury is not just how it looks.<br /><em>It is how it feels.</em></h2>
           <p>For us, luxury lives in the thought behind a detail, the ease of a well-run day and the feeling guests carry home. We bring creative ambition and practical discipline to every brief.</p>
@@ -114,17 +129,22 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="section-divider" />
+
+      {/* ═══ CONTACT — GLASS FORM ═══ */}
       <section className="contact-section section-pad" id="contact">
         <div className="shell contact-inner">
-          <div className="section-label"><span className="label-rule" /> YOUR NEXT CHAPTER STARTS HERE</div>
-          <h2>Let’s create something<br /><em>worth remembering.</em></h2>
-          <p>Tell us what you’re planning, what matters most and the kind of experience you want to create. We’ll take it from there.</p>
-          <div className="contact-actions">
+          <div className="section-label reveal"><span className="label-rule" /> YOUR NEXT CHAPTER STARTS HERE</div>
+          <h2 className="reveal stagger-1">Let&apos;s create something<br /><em>worth remembering.</em></h2>
+          <p className="reveal stagger-2">Tell us what you&apos;re planning, what matters most and the kind of experience you want to create. We&apos;ll take it from there.</p>
+          <div className="contact-actions reveal stagger-3">
             <WhatsAppLink id="contact-whatsapp-btn" />
             <EmailLink id="contact-email-btn" />
           </div>
-          <InquiryForm />
-          <div className="contact-location">{siteConfig.location} <span>·</span> Weddings · Corporate · Brand experiences</div>
+          <div className="reveal-scale stagger-4">
+            <InquiryForm />
+          </div>
+          <div className="contact-location reveal stagger-5">{siteConfig.location} <span>·</span> Weddings · Corporate · Brand experiences</div>
         </div>
       </section>
       <Footer />

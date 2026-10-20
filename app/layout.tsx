@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/site";
+import { ScrollAnimations } from "@/components/ScrollAnimations";
+import { Background3D } from "@/components/Background3D";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-display",
@@ -105,6 +107,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body className={`${cormorant.variable} ${dmSans.variable}`} suppressHydrationWarning>
+        <Background3D />
+        <ScrollAnimations />
         {children}
       </body>
     </html>
