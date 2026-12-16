@@ -10,27 +10,34 @@ export function Background3D() {
     const container = containerRef.current;
     if (!container) return;
 
-    // Check WebGL availability
+    // Respect user motion preference
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    // Check WebGL availability cleanly
     try {
       const testCanvas = document.createElement("canvas");
-      if (!window.WebGLRenderingContext || (!testCanvas.getContext("webgl") && !testCanvas.getContext("experimental-webgl"))) {
+      if (
+        !window.WebGLRenderingContext ||
+        (!testCanvas.getContext("webgl") && !testCanvas.getContext("experimental-webgl"))
+      ) {
         return;
       }
     } catch {
       return;
     }
 
-    // ─── SCENE SETUP ───
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x141412, 0.0018);
+    scene.fog = new THREE.FogExp2(0x09090b, 0.0016);
 
     const camera = new THREE.PerspectiveCamera(
-      60,
+      55,
       window.innerWidth / window.innerHeight,
       0.1,
-      2000
+      2000,
     );
-    camera.position.z = 600;
+    camera.position.z = 640;
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -38,12 +45,11 @@ export function Background3D() {
       powerPreference: "high-performance",
     });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.0;
     container.appendChild(renderer.domElement);
 
-    // ─── GLOWING GOLD PARTICLE TEXTURE (DYNAMIC) ───
     const createParticleTexture = () => {
       const canvas = document.createElement("canvas");
       canvas.width = 64;
@@ -52,10 +58,10 @@ export function Background3D() {
       if (!ctx) return null;
 
       const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gradient.addColorStop(0, "rgba(255, 248, 220, 1)");
-      gradient.addColorStop(0.2, "rgba(229, 193, 88, 0.85)");
-      gradient.addColorStop(0.5, "rgba(180, 140, 50, 0.35)");
-      gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+      gradient.addColorStop(0, "rgba(245, 242, 235, 0.95)");
+      gradient.addColorStop(0.25, "rgba(200, 169, 110, 0.7)");
+      gradient.addColorStop(0.55, "rgba(168, 137, 84, 0.25)");
+      gradient.addColorStop(1, "rgba(9, 9, 11, 0)");
 
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, 64, 64);
@@ -67,129 +73,74 @@ export function Background3D() {
 
     const particleTexture = createParticleTexture();
 
-    // ─── 1. FLOATING GOLDEN STARDUST (PARTICLES) ───
-    const particleCount = 750;
+    const particleCount = 420;
     const geometry = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
-    const scales = new Float32Array(particleCount);
-    const opacities = new Float32Array(particleCount);
-    const velocities = new Float32Array(particleCount * 3);
+    const velocities = new Float32Array(particleCount);
 
     for (let i = 0; i < particleCount; i++) {
-      // Wide distribution in 3D space
       positions[i * 3] = (Math.random() - 0.5) * 1600;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 1800;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 1200;
-
-      velocities[i * 3] = (Math.random() - 0.5) * 0.25;
-      velocities[i * 3 + 1] = Math.random() * 0.4 + 0.1; // Gentle upward drift
-      velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.2;
-
-      scales[i] = Math.random() * 8 + 4;
-      opacities[i] = Math.random() * 0.7 + 0.3;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 1600;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 1000;
+      velocities[i] = Math.random() * 0.22 + 0.08;
     }
 
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
 
     const material = new THREE.PointsMaterial({
-      size: 14,
+      size: 11,
       map: particleTexture ?? undefined,
       transparent: true,
+      opacity: 0.75,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      color: new THREE.Color(0xd4af37),
+      color: new THREE.Color(0xc8a96e),
     });
 
     const particles = new THREE.Points(geometry, material);
     scene.add(particles);
 
-    // ─── 2. FLOATING LUXURY 3D RINGS (CELESTIAL/INSTALLATION SCULPTURE) ───
     const ringsGroup = new THREE.Group();
+    const ringDisposables: Array<{ geo: THREE.TorusGeometry; mat: THREE.MeshBasicMaterial }> = [];
 
-    // Golden metallic rings reminiscent of high-end gala ceiling installations
     const ringConfigs = [
-      { radius: 140, tube: 1.2, rotX: 0.8, rotY: 0.3, color: 0xd4af37, op: 0.5 },
-      { radius: 210, tube: 0.9, rotX: -0.5, rotY: 1.1, color: 0xe5c158, op: 0.4 },
-      { radius: 290, tube: 0.7, rotX: 1.2, rotY: -0.7, color: 0xc49b38, op: 0.3 },
-      { radius: 380, tube: 0.6, rotX: -0.9, rotY: 0.6, color: 0xecd79b, op: 0.25 },
+      { radius: 150, tube: 1.0, rotX: 0.8, rotY: 0.3, color: 0xc8a96e, op: 0.28 },
+      { radius: 225, tube: 0.8, rotX: -0.5, rotY: 1.1, color: 0xa88954, op: 0.22 },
+      { radius: 310, tube: 0.65, rotX: 1.1, rotY: -0.6, color: 0xb8b0a2, op: 0.14 },
     ];
 
     ringConfigs.forEach((cfg) => {
-      const ringGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 16, 120);
-      const ringMat = new THREE.MeshBasicMaterial({
+      const geo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 12, 96);
+      const mat = new THREE.MeshBasicMaterial({
         color: cfg.color,
         transparent: true,
         opacity: cfg.op,
-        wireframe: false,
       });
-      const mesh = new THREE.Mesh(ringGeo, ringMat);
+      const mesh = new THREE.Mesh(geo, mat);
       mesh.rotation.x = cfg.rotX;
       mesh.rotation.y = cfg.rotY;
       ringsGroup.add(mesh);
+      ringDisposables.push({ geo, mat });
     });
 
-    // Elegant curved orbit ring
-    const curveGeo = new THREE.TorusGeometry(180, 0.5, 8, 100);
-    const curveMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.2,
-      wireframe: true,
-    });
-    const curveMesh = new THREE.Mesh(curveGeo, curveMat);
-    curveMesh.rotation.x = Math.PI / 3;
-    ringsGroup.add(curveMesh);
-
-    ringsGroup.position.set(220, 40, -100);
+    ringsGroup.position.set(240, 20, -140);
     scene.add(ringsGroup);
 
-    // ─── 3. SECONDARY FAINT 3D GEOMETRIC CONSTELLATION ───
-    const constellationGeo = new THREE.IcosahedronGeometry(90, 1);
-    const constellationWire = new THREE.WireframeGeometry(constellationGeo);
-    const constellationLine = new THREE.LineSegments(
-      constellationWire,
-      new THREE.LineBasicMaterial({
-        color: 0xd4af37,
-        transparent: true,
-        opacity: 0.22,
-      })
-    );
-    constellationLine.position.set(-280, -120, -50);
-    scene.add(constellationLine);
-
-    // ─── LIGHTING ───
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
-    scene.add(ambientLight);
-
-    const mouseLight = new THREE.PointLight(0xe5c158, 2, 800);
-    mouseLight.position.set(0, 0, 300);
-    scene.add(mouseLight);
-
-    // ─── MOUSE & SCROLL INTERACTION ───
-    let mouseX = 0;
-    let mouseY = 0;
     let targetX = 0;
     let targetY = 0;
-    let scrollY = 0;
     let targetScrollY = 0;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      // Normalized between -1 and 1
-      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
-      targetX = mouseX * 120;
-      targetY = mouseY * 100;
-
-      // Update point light position
-      mouseLight.position.x = mouseX * 350;
-      mouseLight.position.y = mouseY * 300;
+    const handlePointerMove = (e: PointerEvent) => {
+      const mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      const mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+      targetX = mouseX * 70;
+      targetY = mouseY * 55;
     };
 
     const handleScroll = () => {
-      scrollY = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? scrollY / docHeight : 0;
-      targetScrollY = progress * 400; // 3D camera travel distance
+      const progress = docHeight > 0 ? window.scrollY / docHeight : 0;
+      targetScrollY = progress * 240;
     };
 
     const handleResize = () => {
@@ -198,70 +149,74 @@ export function Background3D() {
       renderer.setSize(window.innerWidth, window.innerHeight);
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleResize);
-
-    // Initial sync
-    handleScroll();
-
-    // ─── ANIMATION LOOP ───
-    let animationFrameId: number;
+    let animationFrameId = 0;
     const clock = new THREE.Clock();
+    let isPaused = document.hidden;
 
     const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
+      if (isPaused) return;
+      animationFrameId = window.requestAnimationFrame(animate);
 
       const elapsedTime = clock.getElapsedTime();
 
-      // Smooth camera interpolation based on mouse tilt & scroll
-      camera.position.x += (targetX - camera.position.x) * 0.04;
-      camera.position.y += (-targetScrollY + targetY - camera.position.y) * 0.04;
-      camera.lookAt(0, -targetScrollY * 0.3, 0);
+      camera.position.x += (targetX - camera.position.x) * 0.035;
+      camera.position.y += (-targetScrollY + targetY - camera.position.y) * 0.035;
+      camera.lookAt(0, -targetScrollY * 0.25, 0);
 
-      // Rotate stardust gently
-      particles.rotation.y = elapsedTime * 0.02;
-      particles.rotation.x = Math.sin(elapsedTime * 0.03) * 0.05;
-
-      // Drift individual particles upwards
+      particles.rotation.y = elapsedTime * 0.015;
       const pos = particles.geometry.attributes.position.array as Float32Array;
       for (let i = 0; i < particleCount; i++) {
-        pos[i * 3 + 1] += velocities[i * 3 + 1];
-        pos[i * 3] += Math.sin(elapsedTime + i) * 0.1;
-
-        // Reset if drifted beyond top
-        if (pos[i * 3 + 1] > 900) {
-          pos[i * 3 + 1] = -900;
+        pos[i * 3 + 1] += velocities[i];
+        if (pos[i * 3 + 1] > 800) {
+          pos[i * 3 + 1] = -800;
         }
       }
       particles.geometry.attributes.position.needsUpdate = true;
 
-      // Rotate luxury rings gracefully
-      ringsGroup.rotation.y = elapsedTime * 0.06;
-      ringsGroup.rotation.x = Math.sin(elapsedTime * 0.04) * 0.15;
-      ringsGroup.rotation.z = elapsedTime * 0.03;
-
-      // Orbit the secondary constellation
-      constellationLine.rotation.x = elapsedTime * 0.05;
-      constellationLine.rotation.y = elapsedTime * 0.08;
-      constellationLine.position.y = -120 + Math.sin(elapsedTime * 0.7) * 20;
+      ringsGroup.rotation.y = elapsedTime * 0.04;
+      ringsGroup.rotation.x = Math.sin(elapsedTime * 0.03) * 0.12;
 
       renderer.render(scene, camera);
     };
 
-    animate();
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        isPaused = true;
+        clock.stop();
+        if (animationFrameId !== 0) {
+          window.cancelAnimationFrame(animationFrameId);
+          animationFrameId = 0;
+        }
+      } else {
+        isPaused = false;
+        clock.start();
+        animate();
+      }
+    };
 
-    // ─── CLEANUP ───
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleResize);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    handleScroll();
+    if (!isPaused) animate();
+
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener("mousemove", handleMouseMove);
+      if (animationFrameId !== 0) window.cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
 
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
 
+      ringDisposables.forEach(({ geo, mat }) => {
+        geo.dispose();
+        mat.dispose();
+      });
       geometry.dispose();
       material.dispose();
       particleTexture?.dispose();
@@ -269,11 +224,5 @@ export function Background3D() {
     };
   }, []);
 
-  return (
-    <div
-      ref={containerRef}
-      className="canvas-3d-background"
-      aria-hidden="true"
-    />
-  );
+  return <div ref={containerRef} className="canvas-3d-background" aria-hidden="true" />;
 }

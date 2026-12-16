@@ -1,19 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MessageCircle, X, ArrowUpRight, Sparkles } from "lucide-react";
 import { siteConfig } from "@/lib/site";
+
+interface QuickPrompt {
+  readonly label: string;
+  readonly text: string;
+}
+
+const quickPrompts: readonly QuickPrompt[] = [
+  {
+    label: "Engagements & Ceremonies",
+    text: "Hello Aurelis Event Studio, I would like to inquire about planning an engagement or ceremony.",
+  },
+  {
+    label: "Birthdays & Fine Gatherings",
+    text: "Hello Aurelis Event Studio, I am planning a birthday or private fine gathering and would like guidance.",
+  },
+  {
+    label: "Corporate Events & Grand Openings",
+    text: "Hello Aurelis Event Studio, we would like to discuss a corporate event or grand opening.",
+  },
+];
 
 export function WhatsAppWidget() {
   const [isOpen, setIsOpen] = useState(false);
 
-  const defaultMessage = "Hello Aurelis Event Studio! I would like to inquire about your event planning services.";
+  const defaultMessage =
+    "Hello Aurelis Event Studio! I would like to inquire about your event design and planning services.";
 
-  const quickPrompts = [
-    { label: "💍 Wedding Planning", text: "Hello, I would like to inquire about luxury wedding planning in Pune." },
-    { label: "🏢 Corporate Event", text: "Hello, I would like to discuss organizing a corporate offsite / conference." },
-    { label: "✨ Bespoke Celebration", text: "Hello, I am planning a private milestone celebration and need guidance." },
-  ];
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
   const handleStartChat = (messageText: string) => {
     const encoded = encodeURIComponent(messageText);
@@ -30,7 +58,7 @@ export function WhatsAppWidget() {
               <span className="whatsapp-status-dot" aria-hidden="true" />
               <div>
                 <h4 id="whatsapp-popup-title">Aurelis Concierge</h4>
-                <p>Typically replies within a few hours</p>
+                <p>{siteConfig.phoneDisplay} · Direct Studio Desk</p>
               </div>
             </div>
             <button
@@ -39,20 +67,20 @@ export function WhatsAppWidget() {
               aria-label="Close WhatsApp chat popup"
               onClick={() => setIsOpen(false)}
             >
-              <X size={16} />
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
 
           <div className="whatsapp-popup-body">
             <div className="whatsapp-message-bubble">
               <p>
-                Hello! Welcome to Aurelis Event Studio. Looking to plan a celebration, corporate experience, or brand moment in Pune?
+                Welcome to {siteConfig.name}. Share what you are planning in Pune and we will guide you on next steps.
               </p>
-              <span className="whatsapp-bubble-time">Just now</span>
+              <span className="whatsapp-bubble-time">Direct concierge</span>
             </div>
 
             <div className="whatsapp-quick-prompts">
-              <span className="whatsapp-prompts-label">Quick Inquiries:</span>
+              <span className="whatsapp-prompts-label">Select an occasion</span>
               {quickPrompts.map((prompt) => (
                 <button
                   key={prompt.label}
@@ -60,7 +88,8 @@ export function WhatsAppWidget() {
                   className="whatsapp-prompt-chip"
                   onClick={() => handleStartChat(prompt.text)}
                 >
-                  {prompt.label}
+                  <span>{prompt.label}</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
                 </button>
               ))}
             </div>
@@ -72,12 +101,12 @@ export function WhatsAppWidget() {
               className="whatsapp-popup-send-btn"
               onClick={() => handleStartChat(defaultMessage)}
             >
-              <MessageCircle size={16} />
+              <MessageCircle size={16} aria-hidden="true" />
               <span>Chat on WhatsApp</span>
-              <ArrowUpRight size={14} />
+              <ArrowUpRight size={14} aria-hidden="true" />
             </button>
             <span className="whatsapp-popup-note">
-              <Sparkles size={11} /> Connect directly with our event directors
+              <Sparkles size={11} aria-hidden="true" /> Connect directly with {siteConfig.founder}
             </span>
           </div>
         </div>
@@ -90,9 +119,9 @@ export function WhatsAppWidget() {
         aria-label={isOpen ? "Close WhatsApp chat" : "Open WhatsApp concierge chat"}
         aria-expanded={isOpen}
       >
-        <span className="whatsapp-trigger-pulse" />
-        {isOpen ? <X size={20} /> : <MessageCircle size={22} />}
-        <span className="whatsapp-trigger-badge">Chat with us</span>
+        <span className="whatsapp-trigger-pulse" aria-hidden="true" />
+        {isOpen ? <X size={18} aria-hidden="true" /> : <MessageCircle size={18} aria-hidden="true" />}
+        <span className="whatsapp-trigger-badge">WhatsApp Concierge</span>
       </button>
     </div>
   );

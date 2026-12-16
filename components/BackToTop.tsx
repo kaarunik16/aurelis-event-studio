@@ -7,15 +7,31 @@ export function BackToTop() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setVisible(window.scrollY > 500);
+    let rafId = 0;
+
+    const updateVisible = () => {
+      rafId = 0;
+      const next = window.scrollY > 480;
+      setVisible((prev) => (prev === next ? prev : next));
     };
+
+    const handleScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateVisible);
+    };
+
+    updateVisible();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
   };
 
   if (!visible) return null;
@@ -28,7 +44,7 @@ export function BackToTop() {
       aria-label="Scroll back to top"
       id="back-to-top-button"
     >
-      <ArrowUp size={16} />
+      <ArrowUp size={17} aria-hidden="true" />
     </button>
   );
 }
